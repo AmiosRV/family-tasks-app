@@ -79,10 +79,24 @@ export function getNextOccurrence(
       nextDate.setUTCDate(day + 7);
       break;
 
-    case 'monthly':
-      nextDate.setUTCMonth(month + 1);
-      nextDate.setUTCDate(0);
+    case 'monthly': {
+      const nextMonthDate = new Date(Date.UTC(year, month, 1));
+
+      const nextYear = nextMonthDate.getUTCFullYear();
+      const nextMonth = nextMonthDate.getUTCMonth();
+
+      const lastDay = new Date(
+        Date.UTC(nextYear, nextMonth + 1, 0),
+      ).getUTCDate();
+
+      nextDate.setUTCFullYear(
+        nextYear,
+        nextMonth,
+        Math.min(day, lastDay),
+      );
+
       break;
+    }
 
     case 'yearly': {
       const nextYear = year + 1;
@@ -105,7 +119,6 @@ export function getNextOccurrence(
     String(nextDate.getUTCDate()).padStart(2, '0'),
   ].join('-');
 }
-
 
 function getBerlinDateTimeParts(timestamp: number) {
   const parts = new Intl.DateTimeFormat('en-GB', {
