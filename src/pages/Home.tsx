@@ -12,7 +12,6 @@ export default function Home() {
   const [overdueReminders, setOverdueReminders] = useState<any[]>([]);
   const [upcomingReminders, setUpcomingReminders] = useState<any[]>([]);
 
-  // Dashboard counters
   const [listCount, setListCount] = useState(0);
   const [taskCount, setTaskCount] = useState(0);
   const [completedTaskCount, setCompletedTaskCount] = useState(0);
@@ -173,55 +172,74 @@ export default function Home() {
     setUpcomingReminders(upcoming);
   }
 
+  const cardStyle = {
+    background: '#252730',
+    border: '1px solid #41434d',
+    borderRadius: '12px',
+    padding: '14px',
+    textAlign: 'center' as const,
+  };
+
+  const labelStyle = {
+    color: '#b9bdc8',
+    margin: '5px 0 0',
+    fontSize: '14px',
+  };
+
+  const sectionStyle = {
+    marginTop: '22px',
+  };
+
   return (
-    <div>
-      <h1>Главная</h1>
+    <div style={{ maxWidth: '650px', margin: '0 auto', padding: '12px' }}>
+      <h1 style={{ textAlign: 'center' }}>Главная</h1>
 
-      <button onClick={enableNotifications}>
-        🔔 Включить уведомления
-      </button>
+      <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+        <button onClick={enableNotifications}>
+          🔔 Включить уведомления
+        </button>
+      </div>
 
-      {/* Dashboard counters */}
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          gap: '10px',
-          maxWidth: '420px',
-          margin: '20px auto',
+          gap: '12px',
         }}
       >
-        <div>
-          <h2>{listCount}</h2>
-          <p>Списки</p>
+        <div style={cardStyle}>
+          <h2 style={{ margin: 0 }}>{listCount}</h2>
+          <p style={labelStyle}>Списки</p>
         </div>
 
-        <div>
-          <h2>{taskCount}</h2>
-          <p>Все задачи</p>
+        <div style={cardStyle}>
+          <h2 style={{ margin: 0 }}>{taskCount}</h2>
+          <p style={labelStyle}>Все задачи</p>
         </div>
 
-        <div>
-          <h2 style={{ color: 'green' }}>{completedTaskCount}</h2>
-          <p>Выполнено</p>
+        <div style={cardStyle}>
+          <h2 style={{ margin: 0, color: '#48c774' }}>
+            {completedTaskCount}
+          </h2>
+          <p style={labelStyle}>Выполнено</p>
         </div>
 
-        <div>
-          <h2>{incompleteTaskCount}</h2>
-          <p>Не выполнено</p>
+        <div style={cardStyle}>
+          <h2 style={{ margin: 0 }}>{incompleteTaskCount}</h2>
+          <p style={labelStyle}>Не выполнено</p>
         </div>
       </div>
 
-      <div>
-        <h2>{reminderCount}</h2>
-        <p>Всего напоминаний</p>
+      <div style={{ ...cardStyle, marginTop: '12px' }}>
+        <h2 style={{ margin: 0 }}>{reminderCount}</h2>
+        <p style={labelStyle}>Всего напоминаний</p>
       </div>
 
-      <h2>Сегодня</h2>
+      <div style={sectionStyle}>
+        <h2>Сегодня</h2>
 
-      <div>
         {todayReminders.map((reminder) => (
-          <div key={reminder.id}>
+          <div key={reminder.id} style={{ marginBottom: '8px' }}>
             🟢 {reminder.title}
             {reminder.reminder_time &&
               ` (${reminder.reminder_time.slice(0, 5)})`}
@@ -229,11 +247,11 @@ export default function Home() {
         ))}
       </div>
 
-      <h2>Просрочено</h2>
+      <div style={sectionStyle}>
+        <h2>Просрочено</h2>
 
-      <div>
         {overdueReminders.map((reminder) => (
-          <div key={reminder.id}>
+          <div key={reminder.id} style={{ marginBottom: '8px' }}>
             🔴 {reminder.title}
 
             <span
@@ -255,11 +273,11 @@ export default function Home() {
         ))}
       </div>
 
-      <h2>Ближайшие</h2>
+      <div style={sectionStyle}>
+        <h2>Ближайшие</h2>
 
-      <div>
         {upcomingReminders.map((reminder) => (
-          <div key={reminder.id}>
+          <div key={reminder.id} style={{ marginBottom: '8px' }}>
             📅 {reminder.title}
 
             {reminder.due_date &&

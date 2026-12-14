@@ -15,6 +15,7 @@ import Lists from "./pages/Lists";
 import Reminders from "./pages/Reminders";
 import Settings from "./pages/Settings";
 import ListDetails from "./pages/ListDetails";
+import Tasks from "./pages/Tasks";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 
@@ -66,6 +67,7 @@ function App() {
           <nav>
             <Link to="/">Главная</Link> |{" "}
             <Link to="/lists">Списки</Link> |{" "}
+            <Link to="/tasks">Все задачи</Link> |{" "}
             <Link to="/reminders">Напоминания</Link> |{" "}
             <Link to="/settings">Настройки</Link>
           </nav>
@@ -88,6 +90,15 @@ function App() {
           element={
             <ProtectedRoute session={session} loading={loadingSession}>
               <Lists />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tasks"
+          element={
+            <ProtectedRoute session={session} loading={loadingSession}>
+              <Tasks />
             </ProtectedRoute>
           }
         />
