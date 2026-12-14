@@ -12,6 +12,13 @@ export default function Home() {
   const [overdueReminders, setOverdueReminders] = useState<any[]>([]);
   const [upcomingReminders, setUpcomingReminders] = useState<any[]>([]);
 
+  // Dashboard counters
+  const [listCount, setListCount] = useState(0);
+  const [taskCount, setTaskCount] = useState(0);
+  const [completedTaskCount, setCompletedTaskCount] = useState(0);
+  const [incompleteTaskCount, setIncompleteTaskCount] = useState(0);
+  const [reminderCount, setReminderCount] = useState(0);
+
   function getReminderDeadline(reminder: any): Date {
     const dateOnly = String(reminder.due_date).split('T')[0];
     const time = reminder.reminder_time?.slice(0, 5) || '23:59';
@@ -40,6 +47,7 @@ export default function Home() {
 
   useEffect(() => {
     loadTodayReminders();
+    loadDashboardCounters();
 
     const interval = window.setInterval(() => {
       loadTodayReminders();
@@ -47,6 +55,61 @@ export default function Home() {
 
     return () => window.clearInterval(interval);
   }, []);
+
+  async function loadDashboardCounters() {
+    const [
+      listsResult,
+      tasksResult,
+      completedResult,
+      remindersResult,
+    ] = await Promise.all([
+      supabase
+        .from('lists')
+        .select('id', { count: 'exact', head: true }),
+
+      supabase
+        .from('list_items')
+        .select('id', { count: 'exact', head: true }),
+
+      supabase
+        .from('list_items')
+        .select('id', { count: 'exact', head: true })
+        .eq('done', true),
+
+      supabase
+        .from('reminders')
+        .select('id', { count: 'exact', head: true }),
+    ]);
+
+    if (listsResult.error) {
+      console.error('Ошибка подсчёта списков:', listsResult.error);
+    } else {
+      setListCount(listsResult.count ?? 0);
+    }
+
+    if (tasksResult.error) {
+      console.error('Ошибка подсчёта задач:', tasksResult.error);
+    }
+
+    if (completedResult.error) {
+      console.error('Ошибка подсчёта выполненных задач:', completedResult.error);
+    }
+
+    if (!tasksResult.error && !completedResult.error) {
+      const total = tasksResult.count ?? 0;
+      const completed = completedResult.count ?? 0;
+
+      setTaskCount(total);
+      setCompletedTaskCount(completed);
+      setIncompleteTaskCount(total - completed);
+    }
+
+    if (remindersResult.error) {
+      console.error('Ошибка подсчёта напоминаний:', remindersResult.error);
+    } else {
+      setReminderCount(remindersResult.count ?? 0);
+    }
+  }
 
   async function loadTodayReminders() {
     const today = getTodayBerlin();
@@ -117,6 +180,42 @@ export default function Home() {
       <button onClick={enableNotifications}>
         🔔 Включить уведомления
       </button>
+
+      {/* Dashboard counters */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: '10px',
+          maxWidth: '420px',
+          margin: '20px auto',
+        }}
+      >
+        <div>
+          <h2>{listCount}</h2>
+          <p>Списки</p>
+        </div>
+
+        <div>
+          <h2>{taskCount}</h2>
+          <p>Все задачи</p>
+        </div>
+
+        <div>
+          <h2 style={{ color: 'green' }}>{completedTaskCount}</h2>
+          <p>Выполнено</p>
+        </div>
+
+        <div>
+          <h2>{incompleteTaskCount}</h2>
+          <p>Не выполнено</p>
+        </div>
+      </div>
+
+      <div>
+        <h2>{reminderCount}</h2>
+        <p>Всего напоминаний</p>
+      </div>
 
       <h2>Сегодня</h2>
 
