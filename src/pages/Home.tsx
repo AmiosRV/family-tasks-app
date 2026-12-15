@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../services/supabase';
 import {
   formatDateBerlin,
@@ -190,6 +191,12 @@ export default function Home() {
     marginTop: '22px',
   };
 
+  const cardLinkStyle = {
+    textDecoration: 'none',
+    color: 'inherit',
+    display: 'block',
+  };
+
   return (
     <div style={{ maxWidth: '650px', margin: '0 auto', padding: '12px' }}>
       <h1 style={{ textAlign: 'center' }}>Главная</h1>
@@ -207,33 +214,43 @@ export default function Home() {
           gap: '12px',
         }}
       >
-        <div style={cardStyle}>
-          <h2 style={{ margin: 0 }}>{listCount}</h2>
-          <p style={labelStyle}>Списки</p>
-        </div>
+        <Link to="/lists" style={cardLinkStyle}>
+          <div style={cardStyle}>
+            <h2 style={{ margin: 0 }}>{listCount}</h2>
+            <p style={labelStyle}>Списки</p>
+          </div>
+        </Link>
 
-        <div style={cardStyle}>
-          <h2 style={{ margin: 0 }}>{taskCount}</h2>
-          <p style={labelStyle}>Все задачи</p>
-        </div>
+        <Link to="/tasks" style={cardLinkStyle}>
+          <div style={cardStyle}>
+            <h2 style={{ margin: 0 }}>{taskCount}</h2>
+            <p style={labelStyle}>Все задачи</p>
+          </div>
+        </Link>
 
-        <div style={cardStyle}>
-          <h2 style={{ margin: 0, color: '#48c774' }}>
-            {completedTaskCount}
-          </h2>
-          <p style={labelStyle}>Выполнено</p>
-        </div>
+        <Link to="/tasks?status=completed" style={cardLinkStyle}>
+          <div style={cardStyle}>
+            <h2 style={{ margin: 0, color: '#48c774' }}>
+              {completedTaskCount}
+            </h2>
+            <p style={labelStyle}>Выполнено</p>
+          </div>
+        </Link>
 
-        <div style={cardStyle}>
-          <h2 style={{ margin: 0 }}>{incompleteTaskCount}</h2>
-          <p style={labelStyle}>Не выполнено</p>
-        </div>
+        <Link to="/tasks?status=active" style={cardLinkStyle}>
+          <div style={cardStyle}>
+            <h2 style={{ margin: 0 }}>{incompleteTaskCount}</h2>
+            <p style={labelStyle}>Не выполнено</p>
+          </div>
+        </Link>
       </div>
 
-      <div style={{ ...cardStyle, marginTop: '12px' }}>
-        <h2 style={{ margin: 0 }}>{reminderCount}</h2>
-        <p style={labelStyle}>Всего напоминаний</p>
-      </div>
+      <Link to="/reminders" style={cardLinkStyle}>
+        <div style={{ ...cardStyle, marginTop: '12px' }}>
+          <h2 style={{ margin: 0 }}>{reminderCount}</h2>
+          <p style={labelStyle}>Всего напоминаний</p>
+        </div>
+      </Link>
 
       <div style={sectionStyle}>
         <h2>Сегодня</h2>
