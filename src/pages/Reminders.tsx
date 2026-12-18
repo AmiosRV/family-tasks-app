@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { supabase } from '../services/supabase';
 import {
@@ -8,12 +7,22 @@ import {
   type RepeatType,
 } from '../utils/date';
 
+interface Reminder {
+  id: string;
+  title: string;
+  due_date: string | null;
+  reminder_time: string | null;
+  repeat_type: RepeatType | null;
+  is_completed: boolean;
+  notified: boolean;
+}
+
 export default function Reminders() {
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [reminderTime, setReminderTime] = useState('');
   const [repeatType, setRepeatType] = useState<RepeatType>('none');
-  const [reminders, setReminders] = useState<any[]>([]);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
   const [search, setSearch] = useState('');
   const [showArchive, setShowArchive] = useState(false);
 
@@ -32,7 +41,7 @@ export default function Reminders() {
       return;
     }
 
-    setReminders(data || []);
+    setReminders((data ?? []) as Reminder[]);
   }
 
   async function addReminder() {
@@ -64,7 +73,7 @@ export default function Reminders() {
     await loadReminders();
   }
 
-  async function toggleCompleted(reminder: any) {
+  async function toggleCompleted(reminder: Reminder) {
     // Обычное напоминание без повторения
     if (!reminder.repeat_type || reminder.repeat_type === 'none') {
       const { error } = await supabase
@@ -223,7 +232,7 @@ export default function Reminders() {
     await loadReminders();
   }
 
-  function isOverdue(reminder: any): boolean {
+  function isOverdue(reminder: Reminder): boolean {
     if (reminder.is_completed || !reminder.due_date) {
       return false;
     }

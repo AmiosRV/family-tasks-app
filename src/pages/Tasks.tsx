@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../services/supabase';
@@ -31,10 +30,6 @@ export default function Tasks() {
       : requestedStatus === 'active'
         ? 'active'
         : 'all';
-
-  useEffect(() => {
-    loadTasks();
-  }, []);
 
   async function loadTasks() {
     setLoading(true);
@@ -69,6 +64,16 @@ export default function Tasks() {
     setLists(listsResult.data || []);
     setLoading(false);
   }
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void loadTasks();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, []);
 
   async function toggleDone(task: Task) {
     const { error } = await supabase

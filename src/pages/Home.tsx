@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../services/supabase';
 import {
@@ -8,10 +7,18 @@ import {
   getTodayBerlin,
 } from '../utils/date';
 
+interface Reminder {
+  id: string;
+  title: string;
+  due_date: string | null;
+  reminder_time: string | null;
+  is_completed: boolean;
+}
+
 export default function Home() {
-  const [todayReminders, setTodayReminders] = useState<any[]>([]);
-  const [overdueReminders, setOverdueReminders] = useState<any[]>([]);
-  const [upcomingReminders, setUpcomingReminders] = useState<any[]>([]);
+  const [todayReminders, setTodayReminders] = useState<Reminder[]>([]);
+  const [overdueReminders, setOverdueReminders] = useState<Reminder[]>([]);
+  const [upcomingReminders, setUpcomingReminders] = useState<Reminder[]>([]);
 
   const [listCount, setListCount] = useState(0);
   const [taskCount, setTaskCount] = useState(0);
@@ -19,12 +26,12 @@ export default function Home() {
   const [incompleteTaskCount, setIncompleteTaskCount] = useState(0);
   const [reminderCount, setReminderCount] = useState(0);
 
-  function getReminderDeadline(reminder: any): Date {
+  const getReminderDeadline = useCallback((reminder: Reminder): Date => {
     const dateOnly = String(reminder.due_date).split('T')[0];
     const time = reminder.reminder_time?.slice(0, 5) || '23:59';
 
     return getBerlinDateTimeInstant(dateOnly, time);
-  }
+  }, []);
 
   async function enableNotifications() {
     if (!('Notification' in window)) {
@@ -45,18 +52,7 @@ export default function Home() {
     }
   }
 
-  useEffect(() => {
-    loadTodayReminders();
-    loadDashboardCounters();
-
-    const interval = window.setInterval(() => {
-      loadTodayReminders();
-    }, 60000);
-
-    return () => window.clearInterval(interval);
-  }, []);
-
-  async function loadDashboardCounters() {
+  const loadDashboardCounters = useCallback(async () => {
     const [
       listsResult,
       tasksResult,
@@ -66,16 +62,13 @@ export default function Home() {
       supabase
         .from('lists')
         .select('id', { count: 'exact', head: true }),
-
       supabase
         .from('list_items')
         .select('id', { count: 'exact', head: true }),
-
       supabase
         .from('list_items')
         .select('id', { count: 'exact', head: true })
         .eq('done', true),
-
       supabase
         .from('reminders')
         .select('id', { count: 'exact', head: true }),
@@ -109,9 +102,9 @@ export default function Home() {
     } else {
       setReminderCount(remindersResult.count ?? 0);
     }
-  }
+  }, []);
 
-  async function loadTodayReminders() {
+  const loadTodayReminders = useCallback(async () => {
     const today = getTodayBerlin();
     const now = Date.now();
 
@@ -125,11 +118,10 @@ export default function Home() {
       return;
     }
 
-    const allReminders = data || [];
+    const allReminders = (data || []) as Reminder[];
 
     const overdue = allReminders.filter((reminder) => {
       if (!reminder.due_date) return false;
-
       return getReminderDeadline(reminder).getTime() < now;
     });
 
@@ -171,7 +163,23 @@ export default function Home() {
     setTodayReminders(todayList);
     setOverdueReminders(overdue);
     setUpcomingReminders(upcoming);
-  }
+  }, [getReminderDeadline]);
+
+  useEffect(() => {
+    const initialLoad = window.setTimeout(() => {
+      void loadTodayReminders();
+      void loadDashboardCounters();
+    }, 0);
+
+    const interval = window.setInterval(() => {
+      void loadTodayReminders();
+    }, 60000);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+      window.clearInterval(interval);
+    };
+  }, [loadTodayReminders, loadDashboardCounters]);
 
   const cardStyle = {
     background: '#252730',
@@ -254,7 +262,6 @@ export default function Home() {
 
       <div style={sectionStyle}>
         <h2>Сегодня</h2>
-
         {todayReminders.map((reminder) => (
           <div key={reminder.id} style={{ marginBottom: '8px' }}>
             🟢 {reminder.title}
@@ -266,11 +273,9 @@ export default function Home() {
 
       <div style={sectionStyle}>
         <h2>Просрочено</h2>
-
         {overdueReminders.map((reminder) => (
           <div key={reminder.id} style={{ marginBottom: '8px' }}>
             🔴 {reminder.title}
-
             <span
               style={{
                 color: 'red',
@@ -282,7 +287,6 @@ export default function Home() {
                 `(${formatDateBerlin(
                   String(reminder.due_date).split('T')[0],
                 )})`}
-
               {reminder.reminder_time &&
                 ` ${reminder.reminder_time.slice(0, 5)}`}
             </span>
@@ -292,16 +296,13 @@ export default function Home() {
 
       <div style={sectionStyle}>
         <h2>Ближайшие</h2>
-
         {upcomingReminders.map((reminder) => (
           <div key={reminder.id} style={{ marginBottom: '8px' }}>
             📅 {reminder.title}
-
             {reminder.due_date &&
               ` (${formatDateBerlin(
                 String(reminder.due_date).split('T')[0],
               )})`}
-
             {reminder.reminder_time &&
               ` ${reminder.reminder_time.slice(0, 5)}`}
           </div>
